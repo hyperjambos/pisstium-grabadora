@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>PISSTIUM · Grabadora</title>
+<style>
+:root{--bg:#2a1a10;--card:#214a2e;--ink:#f4ecd8;--dim:#c9bfa6;--acc:#e8c14a;--red:#d8452e;--ok:#7fd07a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 10px}h2{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:3px solid #6b4426;border-radius:14px;padding:14px;margin:0 0 12px}
+.btn{font:inherit;font-weight:700;color:var(--ink);background:#6b3b22;border:2px solid #9b7b5a;border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}
+.btn:disabled{opacity:.45}.btn.wide{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.st{color:var(--dim);font-size:15px;min-height:1.4em;margin-top:6px}
+.blk{color:var(--acc);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.nm{font-size:26px;font-weight:800;margin:4px 0}.tip{color:var(--dim);font-size:15px}
+.pri{background:var(--acc);color:#2a1a10;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:800;vertical-align:middle}
+#rec{display:block;margin:16px auto 8px;width:150px;height:150px;border-radius:50%;border:6px solid #f4ecd8;background:var(--red);color:#fff;font:800 22px/1 system-ui;touch-action:manipulation}
+#rec.on{background:#fff;color:var(--red);animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 12px rgba(216,69,46,.35)}}
+@media (prefers-reduced-motion:reduce){#rec.on{animation:none}}
+#rec:disabled{opacity:.4}.cnt{font-size:18px;font-weight:800;text-align:center}.cnt.ok{color:var(--ok)}
+.prog{height:10px;background:#00000055;border-radius:6px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.list .it{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid #ffffff22;cursor:pointer}
+.list .it.cur{background:#ffffff18}.list .it b.ok{color:var(--ok)}.warn{background:#5a1f14;border-color:#c0582e}
+label.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px}input[type=checkbox]{width:22px;height:22px}
+.takes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.takes button{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid #9b7b5a;background:#00000033;color:var(--ink)}
+</style></head><body><main>
+<h1>PISSTIUM · Grabadora</h1>
+<section class="card warn" id="nosup" hidden><h2>Aquí no se puede grabar</h2><p id="nosupt"></p></section>
+<section class="card" id="start"><h2>Antes de empezar</h2>
+<ol class="tip"><li>Sitio sin eco, móvil a un palmo.</li><li>Pulsa el botón rojo para grabar y otra vez para parar. Pasa sola al siguiente sonido.</li><li>Todo se guarda en este móvil al momento. Al acabar cada bloque, pulsa <b>Guardar copia</b> y adjúntamela.</li></ol>
+<button class="btn wide" id="mic">Activar micrófono</button><div class="st" id="mst"></div></section>
+<section class="card" id="rc" hidden>
+<div class="blk" id="blk"></div><div class="nm" id="nm"></div><div class="tip" id="tp"></div>
+<button id="rec" aria-label="Grabar">GRABAR</button>
+<div class="cnt" id="cnt"></div><div class="st" id="rst" style="text-align:center"></div>
+<div class="takes" id="tk"></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="prev">◀ Anterior</button><button class="btn" id="next">Siguiente ▶</button></div>
+<label class="chk"><input type="checkbox" id="auto" checked> Pasar solo al siguiente cuando esté completo</label>
+<label class="chk"><input type="checkbox" id="onlypri"> Solo los «★ primero»</label>
+</section>
+<section class="card" id="ex"><h2>Copia de seguridad</h2>
+<div class="prog"><i id="pg"></i></div><div class="st" id="tot"></div>
+<button class="btn wide" id="zip">Guardar copia (ZIP)</button><div class="st" id="zst"></div>
+<p class="tip">Guárdala en Archivos y adjúntala en el chat de Claude. Hasta que no la adjuntes, las tomas solo están en este móvil.</p></section>
+<section class="card list"><h2>Lista completa</h2><div id="ls"></div></section>
+</main>
+<script>
+'use strict';
+const G=[
+['El pis',[['pis-chorro','Chorro largo','Agua de una botella cayendo al váter desde la altura de la cintura, 5–8 s.',3],['pis-fuerte-flojo','Chorro que empieza fuerte y se va acabando','Igual, inclinando la botella cada vez menos.',2],['pis-goteo','Últimas gotas y sacudida','Gotitas al agua y un «plic, plic».',3],['pis-suelo','Pis contra el suelo o la pared','Agua sobre baldosa o una tabla.',2],['pis-alivio','Suspiro de alivio al mear','«Aaaahhh…». Exagera.',3],['cremallera','Cremallera','Bájala y súbela despacio, cerca del móvil.',3]]],
+['Salpicones',[['salpicon-persona','Mojar a alguien','Un vaso de agua contra una toalla o una camiseta.',3],['salpicon-charco','Pisar un charco','Pie o mano en un barreño con algo de agua.',2],['plof-asco','«Plof» asqueroso','Aplastar un plátano maduro o avena mojada con la mano.',3]]],
+['Eructos y escupitajos',[['eructo-corto','Eructo corto','Con gaseosa es más fácil.',3],['eructo-largo','Eructo largo','Si sale, que dure.',2],['eructo-asco','Eructo con «tropezón»','Con carraspeo y ruido de garganta.',2],['escupir','Escupitajo','Carraspear fuerte y escupir al lavabo.',3],['escupitajo-impacto','Escupitajo que da en algo','Una gota de agua o gel que cae «chof» sobre la mesa.',3]]],
+['El cigarro',[['mechero','Encender el mechero','Clic de rueda y llama.',2],['calada','Calada','Aspira fuerte por una pajita o un boli.',3],['humo','Soltar el humo','Soplo largo y relajado.',2],['ceniza','Tirar la ceniza','Golpecitos de un boli contra un cenicero o un vaso.',4],['colilla','Lanzar la colilla','Un trozo de papel al suelo + un «fiu» con la boca.',3],['tos-fumador','Tos de fumador','Tos fea, con flemas.',2]]],
+['El vaso',[['vaso-verter','Echar el líquido','Verter agua o cerveza de un vaso a otro, poco a poco.',3],['glu-glu','Glu-glu','Bebe a tragos, cerca del móvil.',2],['vaso-lanzar','Lanzar el vaso','Un «fuuu» moviendo un trapo rápido.',2],['vaso-golpe','El vaso cae','Un vaso de PLÁSTICO cayendo al suelo. No rompas cristal.',3]]],
+['Bofetadas',[['bofetada','Bofetada','Palmada fuerte en tu muslo o antebrazo, con la mano algo húmeda.',4],['bofetada-ay','«¡Ay!» del que la recibe','Varias voces.',3]]],
+['Los clientes',[['queja-eh','«¡Eh!» / «¡Oye!»','Cambia de voz: viejo, borracho, señora.',3],['queja-meado','«¡Tío, que me has meado!»','Indignación total.',3],['queja-asco','«¡Qué asco!»','Con arcada si puedes.',3],['queja-camarero','«¡Camarero! ¡Échale!»','Mirando a la barra.',2],['queja-que-haces','«¿Pero qué haces?»','Incrédulo.',2],['grunido','Gruñido sin palabras','«Mmmhhh», «¡Bah!», resoplido.',3],['risa-borracho','Risa de borracho','Floja, ridícula.',2]]],
+['Tú (el jugador)',[['risa-malvada','Risita malvada','«Jejeje».',3],['silbido','Silbar disimulando','Mirando a otro lado.',2]]],
+['El bar',[['murmullo','Murmullo de gente','30–60 s en un bar de verdad. Sin música sonando (tiene derechos) y sin que se entiendan conversaciones.',2],['vasos-chocar','Vasos chocando','Dos vasos, un «chin».',3],['salud','«¡Salud!»','Varias voces o la misma cambiada.',2],['camarero','«¿Qué te pongo?»','Voz de camarero cansado.',2]]]];
+const PRI=new Set(['pis-chorro','pis-alivio','salpicon-persona','eructo-corto','eructo-largo','escupir','ceniza','colilla','vaso-verter','vaso-golpe','bofetada','queja-eh','queja-meado','queja-asco']);
+
+const ITEMS=G.flatMap(([g,l],gi)=>l.map(([id,n,tip,want])=>({g,gi,id,n,tip,want})));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- IndexedDB ----------
+let DB;function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('pisstium-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes',{keyPath:'id'});r.onsuccess=()=>ok(DB=r.result);r.onerror=()=>ko(r.error)})}
+function tx(mode,f){return new Promise((ok,ko)=>{const t=DB.transaction('takes',mode),s=t.objectStore('takes');const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
+const putT=x=>tx('readwrite',s=>s.put(x)),delT=id=>tx('readwrite',s=>s.delete(id)),allT=()=>tx('readonly',s=>s.getAll());
+let TK=[];const byItem=id=>TK.filter(t=>t.item===id).sort((a,b)=>a.at-b.at);
+// ---------- estado ----------
+let idx=+(localStorage.pssIdx||0),stream=null,mr=null,chunks=[],t0=0,timer=null,mime='',lastZip=+(localStorage.pssZip||0);
+const order=()=>$('onlypri').checked?ITEMS.filter(i=>PRI.has(i.id)):ITEMS;
+function cur(){const o=order();if(!o.includes(ITEMS[idx]))idx=ITEMS.indexOf(o[0]);return ITEMS[idx]}
+function draw(){const it=cur(),t=byItem(it.id),o=order();localStorage.pssIdx=idx;
+$('blk').textContent=it.g+' · '+(o.indexOf(it)+1)+' de '+o.length;$('nm').innerHTML=(PRI.has(it.id)?'<span class="pri">★ primero</span> ':'')+esc(it.n);$('tp').textContent=it.tip;
+$('cnt').textContent='Tomas: '+t.length+' de '+it.want;$('cnt').classList.toggle('ok',t.length>=it.want);
+$('tk').innerHTML=t.map((k,i)=>'<button data-p="'+k.id+'">▶ Toma '+(i+1)+' ('+k.dur.toFixed(1)+' s)</button><button data-d="'+k.id+'" aria-label="Borrar toma '+(i+1)+'">🗑</button>').join('');
+let done=0,need=0;for(const i of ITEMS){done+=Math.min(byItem(i.id).length,i.want);need+=i.want}
+$('pg').style.width=(done/need*100).toFixed(1)+'%';const nz=TK.filter(k=>k.at>lastZip).length;
+$('tot').textContent=TK.length+' tomas en este móvil · '+done+' de '+need+' necesarias · '+(nz?nz+' sin copia':'todo en la última copia');
+$('ls').innerHTML=G.map(([g,l],gi)=>'<div class="blk" style="margin-top:10px">'+esc(g)+'</div>'+l.map(([id,n,,want])=>{const c=byItem(id).length;return '<div class="it'+(id===it.id?' cur':'')+'" data-j="'+id+'"><span>'+(PRI.has(id)?'★ ':'')+esc(n)+'</span><b class="'+(c>=want?'ok':'')+'">'+c+'/'+want+'</b></div>'}).join('')).join('')}
+function go(d){const o=order(),i=o.indexOf(cur());const n=o[Math.max(0,Math.min(o.length-1,i+d))];idx=ITEMS.indexOf(n);draw()}
+function nextIncomplete(){const o=order(),i=o.indexOf(cur());for(let k=1;k<=o.length;k++){const n=o[(i+k)%o.length];if(byItem(n.id).length<n.want){idx=ITEMS.indexOf(n);return true}}return false}
+// ---------- micro ----------
+function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return ''}
+async function initMic(){$('mst').textContent='Pidiendo permiso…';try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+mime=pickMime();if(mime===null)throw new Error('Este navegador no puede grabar audio (falta MediaRecorder).');$('start').hidden=true;$('rc').hidden=false;draw()}
+catch(e){$('mst').textContent=e&&e.name==='NotAllowedError'?'Has denegado el micrófono. En Ajustes › Safari › Micrófono, ponlo en «Preguntar» y recarga.':'No se pudo abrir el micrófono: '+(e.message||e.name)}}
+function startRec(){chunks=[];mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=saveRec;mr.start(250);t0=performance.now();
+$('rec').classList.add('on');$('rec').textContent='PARAR';$('rec').setAttribute('aria-label','Parar');for(const b of['prev','next'])$(b).disabled=true;
+timer=setInterval(()=>{const s=(performance.now()-t0)/1000;$('rst').textContent='Grabando… '+s.toFixed(0)+' s';if(s>=90)stopRec()},250)}
+function stopRec(){if(mr&&mr.state!=='inactive')mr.stop();clearInterval(timer)}
+async function saveRec(){const dur=(performance.now()-t0)/1000,it=cur(),type=(mr.mimeType||mime||'audio/mp4').split(';')[0],blob=new Blob(chunks,{type});
+$('rec').classList.remove('on');$('rec').textContent='GRABAR';$('rec').setAttribute('aria-label','Grabar');for(const b of['prev','next'])$(b).disabled=false;
+if(dur<.3||!blob.size){$('rst').textContent='Demasiado corta, no se ha guardado.';return}
+const x={id:it.id+'-'+Date.now(),item:it.id,at:Date.now(),type,dur,blob};try{await putT(x);TK.push(x);$('rst').textContent='✓ Guardada en el móvil ('+dur.toFixed(1)+' s)'}catch(e){$('rst').textContent='⚠ NO se ha guardado: '+(e&&e.message||e);return}
+if($('auto').checked&&byItem(it.id).length>=it.want){$('rec').disabled=true;setTimeout(()=>{$('rec').disabled=false;if(!nextIncomplete())$('rst').textContent='¡Lista completa! Guarda la copia.';draw()},900)}draw()}
+// ---------- reproducir / borrar ----------
+let au=null;function play(id){const k=TK.find(t=>t.id===id);if(!k)return;if(au){au.pause();URL.revokeObjectURL(au.src)}au=new Audio(URL.createObjectURL(k.blob));au.play().catch(()=>{})}
+// ---------- ZIP (sin compresión) ----------
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+for(const f of files){const name=enc.encode(f.name),data=f.data instanceof Uint8Array?f.data:new Uint8Array(await f.data.arrayBuffer()),crc=crc32(data);
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+parts.push(h.buffer,name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);cd.push(c.buffer,name);off+=30+name.length+data.length}
+let cl=0;for(const x of cd)cl+=x.byteLength;const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+const ext=t=>/mp4|m4a|aac/.test(t)?'m4a':/webm/.test(t)?'webm':/ogg/.test(t)?'ogg':/wav/.test(t)?'wav':'bin';
+async function exportZip(){if(!TK.length){$('zst').textContent='Aún no hay tomas.';return}$('zst').textContent='Preparando…';
+const files=[],rows=['archivo,sonido,bloque,toma,segundos,fecha'];
+for(const it of ITEMS){byItem(it.id).forEach((k,i)=>{const n=String(it.gi+1).padStart(2,'0')+'-'+it.id+'-toma'+(i+1)+'.'+ext(k.type);files.push({name:n,data:k.blob});rows.push([n,it.id,'"'+it.g+'"',i+1,k.dur.toFixed(2),new Date(k.at).toISOString()].join(','))})}
+files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
+const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+const zip=await makeZip(files),fname='PISSTIUM-sonidos-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}else{const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+lastZip=Date.now();localStorage.pssZip=lastZip;$('zst').textContent='✓ Copia «'+fname+'» ('+(zip.size/1048576).toFixed(1)+' MB, '+(files.length-1)+' tomas). Adjúntala en el chat.';draw()}
+catch(e){$('zst').textContent=e&&e.name==='AbortError'?'Cancelado: no se ha guardado la copia.':'No se pudo guardar la copia: '+(e.message||e)}}
+// ---------- eventos ----------
+$('mic').onclick=initMic;$('rec').onclick=()=>{if(mr&&mr.state==='recording')stopRec();else startRec()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('onlypri').onchange=draw;$('zip').onclick=exportZip;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-p],[data-d],[data-j]');if(!b)return;
+if(b.dataset.p)play(b.dataset.p);else if(b.dataset.j){if(mr&&mr.state==='recording')return;idx=ITEMS.findIndex(i=>i.id===b.dataset.j);draw();scrollTo({top:0,behavior:'smooth'})}
+else if(b.dataset.d){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='🗑'},3000);return}await delT(b.dataset.d);TK=TK.filter(t=>t.id!==b.dataset.d);draw()}});
+window.addEventListener('beforeunload',e=>{if(mr&&mr.state==='recording'){e.preventDefault();e.returnValue=''}});
+// ---------- arranque ----------
+(async()=>{if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('nosup').hidden=false;$('nosupt').textContent='Esta página necesita abrirse en Safari con https. Abre el enlace en Safari (no dentro de otra app).';$('mic').disabled=true}
+try{await idb();TK=await allT()}catch(e){$('nosup').hidden=false;$('nosupt').textContent='Este navegador no deja guardar en el móvil (¿modo privado?). Sal del modo privado.';$('mic').disabled=true}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});$('ls').hidden=false;draw()})();
+window.PSSREC={ITEMS,makeZip,get TK(){return TK}};
+</script></body></html>
