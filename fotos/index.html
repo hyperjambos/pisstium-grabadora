@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fotos PSS">
+<link rel="apple-touch-icon" href="../icono.png"><link rel="icon" href="../icono.png">
+<title>PISSTIUM · Fotos de referencia</title>
+<style>
+:root{--bg:#2a1a10;--card:#214a2e;--ink:#f4ecd8;--dim:#c9bfa6;--acc:#e8c14a;--red:#d8452e;--ok:#7fd07a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 10px}h2{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:3px solid #6b4426;border-radius:14px;padding:14px;margin:0 0 12px}
+.btn{font:inherit;font-weight:700;color:var(--ink);background:#6b3b22;border:2px solid #9b7b5a;border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer}
+.btn:disabled{opacity:.45}.btn.wide{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.st{color:var(--dim);font-size:15px;min-height:1.4em;margin-top:6px}.st.bad{color:#ffb199;font-weight:700}
+.blk{color:var(--acc);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.nm{font-size:26px;font-weight:800;margin:4px 0}.tip{color:var(--dim);font-size:15px}
+.pri{background:var(--acc);color:#2a1a10;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:800;vertical-align:middle}
+#rec{display:block;margin:14px auto 8px;width:150px;height:150px;border-radius:50%;border:6px solid #f4ecd8;background:var(--red);color:#fff;font:800 22px/1 system-ui;touch-action:manipulation}
+#rec.on{background:#fff;color:var(--red);animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 12px rgba(216,69,46,.35)}}
+@media (prefers-reduced-motion:reduce){#rec.on{animation:none}}
+#rec:disabled{opacity:.4}.cnt{font-size:18px;font-weight:800;text-align:center}.cnt.ok{color:var(--ok)}
+.meter{position:relative;height:18px;background:#00000066;border-radius:9px;overflow:hidden;margin:6px 0 2px}.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok)}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}.ml{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.prog{height:10px;background:#00000055;border-radius:6px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.list .it{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid #ffffff22;cursor:pointer}
+.list .it.cur{background:#ffffff18}.list .it b.ok{color:var(--ok)}.warn{background:#5a1f14;border-color:#c0582e}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:15px}input[type=checkbox]{width:24px;height:24px;flex:none;margin:0}
+input[type=text],select{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid #9b7b5a;background:#1a100a;color:var(--ink);margin-top:4px}
+.takes{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.takes button{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid #9b7b5a;background:#00000033;color:var(--ink)}
+details{margin:0 0 12px}summary{cursor:pointer;font-weight:700;padding:6px 0}
+code{word-break:break-all;font-size:13px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.th{position:relative;background:#00000044;border-radius:8px;overflow:hidden;aspect-ratio:1}.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:4px;bottom:4px;background:#000a;font-size:12px;padding:1px 4px;border-radius:4px}.th button{position:absolute;right:2px;top:2px;font:inherit;font-size:13px;background:#000a;color:#fff;border:0;border-radius:6px;padding:4px 6px}
+.guide{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:15px;margin:8px 0}.guide b{color:var(--acc)}
+.kind{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:1px 6px;background:#ffffff22;margin-left:6px}
+input[type=file]{display:none}</style></head><body><main>
+<h1>PISSTIUM · Fotos de referencia</h1>
+<section class="card warn" id="nosup" hidden><h2>Aquí no se puede</h2><p id="nosupt"></p></section>
+<section class="card" id="start">
+<h2 id="hi">¡Hola! Necesito tus fotos</h2>
+<p class="tip">PISSTIUM es un juego cutre y gamberro que pasa en un bar. Todo se dibuja a mano, a lo Paint. Estas fotos y vídeos <b>solo sirven de modelo para dibujar</b>: no saldrán tal cual en el juego.</p>
+<ol class="tip"><li>Te sale un elemento cada vez, con su encuadre, pose y ángulo.</li><li>Haz la foto o el vídeo, o elígelo de tu galería. Pasa solo al siguiente.</li><li>Vídeos <b>cortos (2–3 s)</b>: pesan mucho.</li><li>Al acabar, <b>Guardar copia</b> y se la mandas a Raúl por WhatsApp (como documento) o AirDrop.</li></ol>
+<label for="who" class="tip">Tu nombre (va en los archivos):</label><input type="text" id="who" maxlength="30" autocomplete="given-name">
+<label class="chk"><input type="checkbox" id="ok18"><span id="t1"></span></label>
+<label class="chk"><input type="checkbox" id="okth"><span id="t2"></span></label>
+<button class="btn wide" id="go" style="margin-top:12px" disabled>Empezar</button></section>
+<section class="card" id="rc" hidden>
+<div class="blk" id="blk"></div><div class="nm" id="nm"></div><div class="guide" id="gd"></div>
+<div class="row"><button class="btn rec" id="cam" style="flex:2;background:var(--red)">📷 Hacer foto</button><button class="btn" id="gal">🖼 Galería</button></div>
+<input type="file" id="fcam" capture="environment"><input type="file" id="fgal" accept="image/*,video/*" multiple>
+<div class="cnt" id="cnt" style="margin-top:10px"></div><div class="st" id="rst" style="text-align:center"></div>
+<div class="thumbs" id="tk"></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="prev">◀ Anterior</button><button class="btn" id="next">Siguiente ▶</button></div>
+<label class="chk"><input type="checkbox" id="auto" checked><span>Pasar solo al siguiente cuando esté completo</span></label>
+<label class="chk" id="onlyprib"><input type="checkbox" id="onlypri"><span>Solo los «★ primero»</span></label>
+</section>
+<section class="card" id="ex"><h2>Mandar a Raúl</h2>
+<div class="prog"><i id="pg"></i></div><div class="st" id="tot"></div>
+<label for="zb" class="tip">Qué mandar</label><select id="zb"></select>
+<button class="btn wide" id="zip" style="margin-top:10px">Guardar copia (ZIP)</button><div class="st" id="zst"></div>
+<p class="tip">Las fotos se guardan reducidas y sin ubicación. Los vídeos van tal cual (pueden llevar la ubicación si la cámara la guarda). Si el ZIP pasa de unos 700 MB, manda los bloques por separado.</p></section>
+<details class="card" id="gen"><summary>Para Raúl: enlace para un amigo</summary>
+<label for="gn" class="tip">Nombre del amigo</label><input type="text" id="gn" maxlength="30">
+<label for="gb" class="tip">Bloque que le toca</label><select id="gb"></select>
+<button class="btn wide" id="gsend" style="margin-top:10px">Enviar enlace</button><div class="st" id="gst"></div><code id="gurl"></code></details>
+<p class="tip" style="text-align:center"><a href="../" style="color:var(--acc)">Ir a la grabadora de sonidos</a></p>
+<section class="card list"><h2>Lista</h2><div class="tip">Entre paréntesis: lo que Raúl ya tiene.</div><div id="ls"></div></section>
+</main>
+<script>
+'use strict';
+const G=[
+['El camarero',[
+['camarero-reposo','Camarero esperando','foto',1,1,'Cuerpo entero, a 3 m','Brazos cruzados o apoyado en la barra, cara de aburrido','De frente, móvil a la altura del pecho'],
+['camarero-enfado','Camarero cabreado','foto',1,1,'Cuerpo entero, a 3 m','Señalando a cámara, boca abierta gritando','De frente, a la altura del pecho'],
+['camarero-andar','Camarero viene a por ti','video',1,1,'Empieza a 4 m y acaba a 1 m','Andar chulesco hacia la cámara, 3 segundos','De frente, móvil quieto'],
+['camarero-encarar','Camarero en tu cara','foto',1,1,'Cabeza y hombros, a 1 m','Inclinado hacia ti, cara de «¿tú qué?»','Un poco desde abajo'],
+['camarero-golpear','Camarero pega','video',1,2,'Cintura para arriba, a 2 m','Puñetazo lento hacia la cámara (sin tocarla), 2 s','De frente'],
+['camarero-recibir','Camarero recibe','foto',1,2,'Cintura para arriba','Cabeza girada como si le hubieran dado, mueca','De frente'],
+['camarero-caido','Camarero K.O.','foto',1,2,'Cuerpo entero en el suelo','Tumbado boca arriba, lengua fuera','Desde arriba, de pie a su lado']]],
+['Los clientes',[
+['cliente1-reposo','Cliente 1 tranquilo','foto',1,1,'Cuerpo entero, a 2 m','Sentado en taburete, con una caña','De frente'],
+['cliente1-reaccion','Cliente 1 se gira','foto',1,1,'Cuerpo entero, a 2 m','Girado hacia ti, cara de «¿eh?»','De frente'],
+['cliente1-mojado','Cliente 1 mojado','foto',1,1,'Cintura para arriba','Asco total, brazos separados del cuerpo','De frente'],
+['cliente2-reposo','Cliente 2 tranquilo','foto',1,1,'Cuerpo entero, a 2 m','Otra persona (o tú disfrazado), de pie apoyado','De frente'],
+['cliente2-reaccion','Cliente 2 se gira','foto',1,1,'Cuerpo entero, a 2 m','Mirándote mal','De frente'],
+['cliente2-mojado','Cliente 2 mojado','foto',1,1,'Cintura para arriba','Arcada, mano en la boca','De frente']]],
+['Tus manos',[
+['mano-vacia','Mano vacía','foto',1,1,'Tu mano derecha y el antebrazo','Relajada, un poco abierta','Desde tus ojos: móvil pegado a la frente (o que te haga la foto alguien detrás)'],
+['mano-bofetada','Bofetada','video',1,1,'Mano y antebrazo','Echar la mano atrás y soltar una bofetada al aire, 2 s','Desde tus ojos'],
+['mano-cigarro','Sujetar el cigarro','foto',1,1,'Mano','Cigarro (o boli) entre los dedos','Desde tus ojos'],
+['mano-ceniza','Tirar la ceniza','video',1,1,'Mano','Golpecito con el dedo al cigarro, 2 s','Desde tus ojos'],
+['mano-calada','Calada','foto',1,1,'Mano subiendo a la boca','La mano casi fuera de cuadro, arriba','Desde tus ojos'],
+['mano-colilla','Lanzar la colilla','video',1,1,'Mano','Lanzar con el dedo hacia delante, 2 s','Desde tus ojos'],
+['mano-vaso-lleno','Vaso lleno','foto',1,1,'Mano con vaso','Vaso de plástico lleno de agua','Desde tus ojos'],
+['mano-vaso-medio','Vaso a la mitad','foto',1,1,'Mano con vaso','Mismo vaso, medio','Desde tus ojos'],
+['mano-vaso-vacio','Vaso vacío','foto',1,1,'Mano con vaso','Mismo vaso, vacío','Desde tus ojos'],
+['mano-verter','Verter el vaso','video',1,1,'Mano con vaso','Inclinar y echar el agua poco a poco, 3 s','Desde tus ojos'],
+['mano-vaso-lanzar','Lanzar el vaso','video',1,1,'Mano con vaso','Lanzarlo hacia delante (de plástico), 2 s','Desde tus ojos'],
+['mano-botella','Sujetar la botella','foto',1,1,'Mano con botellín','Por el cuello','Desde tus ojos'],
+['mano-beber','Beber de la botella','foto',1,1,'Mano subiendo','Botella casi fuera de cuadro, arriba','Desde tus ojos'],
+['mano-botella-lanzar','Lanzar la botella','video',1,1,'Mano con botellín','Lanzamiento lento SIN soltarla, 2 s','Desde tus ojos'],
+['mano-guardia','Puño en guardia','foto',1,2,'Puño y antebrazo','Guardia de boxeo','Desde tus ojos'],
+['mano-punetazo','Puñetazo','video',1,2,'Puño','Golpe al aire hacia delante, 2 s','Desde tus ojos']]],
+['Objetos',[
+['cenicero-vacio','Cenicero vacío','foto',2,1,'Solo el cenicero, que llene la foto','Limpio','1 desde arriba y 1 de lado'],
+['cenicero-ceniza','Cenicero con ceniza','foto',2,1,'Solo el cenicero','Con colillas y ceniza','1 desde arriba y 1 de lado'],
+['vaso-cana','Caña llena','foto',1,1,'El vaso entero','Con espuma','De lado, a la altura del vaso'],
+['vaso-ceniza','Caña con ceniza','foto',1,1,'El vaso entero','Ceniza flotando','Un poco desde arriba'],
+['vaso-raro','Caña con algo raro','foto',1,1,'El vaso entero','Color o espuma sospechosa','De lado'],
+['charco','Charco en el suelo','foto',2,1,'El charco entero','Agua en baldosa, pequeño y grande','Desde arriba, de pie'],
+['colilla-suelo','Colilla en el suelo','foto',1,1,'Colilla y un poco de suelo','Aplastada','Desde arriba'],
+['vaso-suelo','Vaso tirado','foto',1,1,'Vaso y suelo','Volcado, con un poco de líquido','Desde arriba']]],
+['El bar (fondo)',[
+['pared','Paredes del bar','foto',3,1,'Pared entera, sin gente','Cuanto más cutre, mejor (carteles, manchas)','De frente, recto, a 3–4 m'],
+['suelo','Suelo','foto',1,1,'Trozo de suelo','Baldosa sucia','Desde arriba'],
+['techo','Techo y lámpara','foto',1,1,'Techo','Con lámpara o vigas','Desde abajo'],
+['barra','La barra','foto',1,1,'Barra entera','Sin gente, con grifos','De frente, desde donde estaría el cliente'],
+['botellero','Botellas de detrás','foto',1,1,'Estantería de botellas','Sin marcas legibles si puede ser','De frente'],
+['mesa-taburete','Mesa y taburetes','foto',1,1,'Mesa con 2 taburetes','Vacía','Un poco desde arriba, a 2 m'],
+['puerta-bano','Puerta del baño','foto',1,1,'Puerta entera','Cuanto más guarra, mejor','De frente']]],
+['Efectos',[
+['salpicon','Salpicón','video',1,1,'Agua contra una tela o camiseta','Lanzar un vaso de agua contra ella','Cámara lenta del iPhone, de lado'],
+['humo','Humo','video',1,1,'Humo sobre fondo oscuro','Incienso o vapor','Cámara lenta, de frente'],
+['vertido','Líquido cayendo','video',1,1,'Chorro de agua de un vaso a otro','Poco a poco','Cámara lenta, de lado']]],
+['Finales',[
+['final-ganas','Final: ganas','foto',1,2,'El camarero en el suelo y tu mano victoriosa','Tú de pie mirando al K.O.','Desde tus ojos, hacia abajo'],
+['final-pierdes','Final: pierdes','foto',1,2,'Techo y el camarero mirándote desde arriba','Tú tumbado en el suelo','Desde el suelo hacia arriba']]]];
+const PRI=new Set(G.flatMap(([g,l])=>l.filter(x=>x[4]===1).map(x=>x[0])));
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u,c=0xFFFFFFFF){for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return c}
+async function crcBlob(b){let c=0xFFFFFFFF;const S=8<<20;for(let o=0;o<b.size;o+=S){c=crc32(new Uint8Array(await b.slice(o,o+S).arrayBuffer()),c)}return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+for(const f of files){const name=enc.encode(f.name),data=f.data instanceof Blob?f.data:new Blob([f.data]),size=data.size,crc=f.crc!=null?f.crc:await crcBlob(data);
+if(off+size>4e9)throw new Error('ZIP demasiado grande: haz copias por bloque');
+const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,size,true);h.setUint32(22,size,true);h.setUint16(26,name.length,true);
+parts.push(h.buffer,name,data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,size,true);c.setUint32(24,size,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);cd.push(c.buffer,name);off+=30+name.length+size}
+let cl=0;for(const x of cd)cl+=x.byteLength;const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+
+const ITEMS=G.flatMap(([g,l],gi)=>l.map(([id,n,kind,want,prio,enc,pose,ang])=>({g,gi,id,n,kind,want,prio,enc,pose,ang})));
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QS=new URLSearchParams(location.search),BLK=QS.has('b')&&G[+QS.get('b')]?+QS.get('b'):null;
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'anonimo';
+const MB=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
+let DB;function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('pisstium-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('refs',{keyPath:'id'});r.onsuccess=()=>ok(DB=r.result);r.onerror=()=>ko(r.error)})}
+function tx(mode,f){return new Promise((ok,ko)=>{const t=DB.transaction('refs',mode),s=t.objectStore('refs');const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
+const putT=x=>tx('readwrite',s=>s.put(x)),delT=id=>tx('readwrite',s=>s.delete(id)),allT=()=>tx('readonly',s=>s.getAll());
+let TK=[],GP={};const byItem=id=>TK.filter(t=>t.item===id).sort((a,b)=>a.at-b.at);
+let idx=+(localStorage.pfIdx||0),lastZip=+(localStorage.pfZip||0),who=localStorage.pssName||'';const urls=new Map();
+const scope=()=>BLK===null?ITEMS:ITEMS.filter(i=>i.gi===BLK);
+const order=()=>{const s=scope();return $('onlypri').checked&&BLK===null?s.filter(i=>i.prio===1):s};
+function cur(){const o=order();if(!o.includes(ITEMS[idx]))idx=ITEMS.indexOf(o[0]);return ITEMS[idx]}
+function url(k){if(!urls.has(k.id))urls.set(k.id,URL.createObjectURL(k.blob));return urls.get(k.id)}
+function draw(){const it=cur(),t=byItem(it.id),o=order();localStorage.pfIdx=idx;
+$('blk').textContent=it.g+' · '+(o.indexOf(it)+1)+' de '+o.length;$('nm').innerHTML=(it.prio===1?'<span class="pri">★ primero</span> ':'<span class="pri" style="background:#c9bfa6">después</span> ')+esc(it.n)+'<span class="kind">'+(it.kind==='video'?'🎥 VÍDEO corto':'📷 FOTO')+'</span>';
+$('gd').innerHTML='<b>Encuadre</b><span>'+esc(it.enc)+'</span><b>Pose</b><span>'+esc(it.pose)+'</span><b>Ángulo</b><span>'+esc(it.ang)+'</span>';
+$('cam').textContent=it.kind==='video'?'🎥 Grabar vídeo':'📷 Hacer foto';
+$('cnt').textContent=(it.kind==='video'?'Vídeos':'Fotos')+': '+t.length+' de '+it.want;$('cnt').classList.toggle('ok',t.length>=it.want);
+$('tk').innerHTML=t.map((k,i)=>'<div class="th">'+(k.type.startsWith('image/')?'<img alt="" src="'+url(k)+'">':'<video muted playsinline preload="metadata" src="'+url(k)+'#t=0.1"></video>')+'<span>'+(i+1)+' · '+MB(k.size)+'</span><button data-d="'+k.id+'" aria-label="Borrar">🗑</button></div>').join('');
+let done=0,need=0,bytes=0;for(const i of scope()){done+=Math.min(byItem(i.id).length+(GP[i.id]||0),i.want);need+=i.want}for(const k of TK)bytes+=k.size;
+$('pg').style.width=(done/need*100).toFixed(1)+'%';const nz=TK.filter(k=>k.at>lastZip).length;
+$('tot').textContent=(BLK===null?'Total':'Tu bloque')+': '+done+' de '+need+' (contando lo que Raúl ya tiene) · en este móvil '+TK.length+' archivos, '+MB(bytes)+' · '+(nz?nz+' sin mandar':'nada pendiente');
+$('ls').innerHTML=(BLK===null?G.map((x,i)=>[x,i]):[[G[BLK],BLK]]).map(([[g,l]])=>'<div class="blk" style="margin-top:10px">'+esc(g)+'</div>'+l.map(([id,n,kind,want,prio])=>{const c=byItem(id).length,r=GP[id]||0;return '<div class="it'+(id===it.id?' cur':'')+'" data-j="'+id+'"><span>'+(prio===1?'★ ':'')+(kind==='video'?'🎥 ':'📷 ')+esc(n)+'</span><b class="'+(c+r>=want?'ok':'')+'">'+c+'/'+want+(r?' ('+r+')':'')+'</b></div>'}).join('')).join('');
+}
+function go(d){const o=order(),i=o.indexOf(cur());idx=ITEMS.indexOf(o[Math.max(0,Math.min(o.length-1,i+d))]);draw()}
+function nextIncomplete(){const o=order(),i=o.indexOf(cur());for(let k=1;k<=o.length;k++){const n=o[(i+k)%o.length];if(byItem(n.id).length<n.want){idx=ITEMS.indexOf(n);return true}}return false}
+function gate(){$('go').disabled=!($('who').value.trim()&&$('ok18').checked&&$('okth').checked)||!$('nosup').hidden}
+// reducir fotos: 1600 px, JPEG, sin datos de ubicación
+async function shrink(f){try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});const s=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(b&&b.size)return b}catch(_){}
+try{const img=new Image(),u=URL.createObjectURL(f);img.src=u;await img.decode();const s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(b&&b.size)return b}catch(_){}
+return null}
+async function addFiles(list){const it=cur(),st=$('rst');st.classList.remove('bad');let n=0,warn='';
+for(const f of list){st.textContent='Guardando '+(n+1)+' de '+list.length+'…';let blob,type;
+if(f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png)$/i.test(f.name)){blob=await shrink(f);type='image/jpeg';if(!blob){warn='No pude leer una foto (¿formato raro?).';continue}}
+else if(f.type.startsWith('video/')||/\.(mov|mp4|m4v)$/i.test(f.name)){blob=f;type=f.type||'video/quicktime';if(f.size>80*1048576)warn='⚠ Vídeo de '+MB(f.size)+': muy pesado. Graba 2–3 s o baja la calidad (Ajustes › Cámara › Grabar vídeo › 1080p).';}
+else{warn='Ese archivo no es foto ni vídeo.';continue}
+const crc=await crcBlob(blob),x={id:it.id+'-'+Date.now()+'-'+n,item:it.id,at:Date.now(),type,size:blob.size,blob,crc,who};
+try{await putT(x);TK.push(x);n++}catch(e){st.textContent='⚠ NO se ha guardado: '+(e&&e.name==='QuotaExceededError'?'el móvil no tiene más sitio para esta web. Manda la copia y borra.':(e.message||e));st.classList.add('bad');draw();return}}
+st.textContent=(n?'✓ '+n+' guardado'+(n>1?'s':'')+' en el móvil. ':'')+warn;if(warn)st.classList.add('bad');
+if(n&&$('auto').checked&&byItem(it.id).length>=it.want&&!warn){setTimeout(()=>{if(!nextIncomplete())st.textContent='¡Lista completa! Manda la copia a Raúl.';draw()},900)}draw()}
+const ext=t=>/jpeg/.test(t)?'jpg':/png/.test(t)?'png':/quicktime/.test(t)?'mov':/mp4/.test(t)?'mp4':/webm/.test(t)?'webm':'bin';
+async function exportZip(){const sel=$('zb').value,pick=TK.filter(k=>sel==='all'?k.at>lastZip:ITEMS.find(i=>i.id===k.item).gi===+sel);
+if(!pick.length){$('zst').textContent=sel==='all'?'No hay nada nuevo que mandar.':'No hay nada en ese bloque.';return}
+const tot=pick.reduce((a,k)=>a+k.size,0);if(tot>700*1048576){$('zst').textContent='⚠ Son '+MB(tot)+': demasiado para un ZIP en el móvil. Elige un solo bloque.';return}
+$('zst').textContent='Preparando '+MB(tot)+'…';const files=[],rows=['archivo,elemento,bloque,persona,tipo,mb,fecha'];
+for(const it of ITEMS){pick.filter(k=>k.item===it.id).sort((a,b)=>a.at-b.at).forEach((k,i)=>{const n=String(it.gi+1).padStart(2,'0')+'-'+it.id+'-'+slug(k.who||who)+'-'+(i+1)+'.'+ext(k.type);files.push({name:n,data:k.blob,crc:k.crc});rows.push([n,it.id,'"'+it.g+'"','"'+String(k.who||who).replace(/"/g,'')+'"',it.kind,(k.size/1048576).toFixed(2),new Date(k.at).toISOString()].join(','))})}
+const cs=JSON.parse(localStorage.pfConsent||'{}');
+files.unshift({name:'permiso-imagen.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha: '+(cs.fecha||'')+'\nAceptado: '+TXT1+'\nAceptado: '+TXT2+'\n')});
+files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
+const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+try{const zip=await makeZip(files),fname='PISSTIUM-fotos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}else{const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+if(sel==='all'){lastZip=Date.now();localStorage.pfZip=lastZip}$('zst').textContent='✓ Copia «'+fname+'» ('+MB(zip.size)+', '+(files.length-2)+' archivos). Mándasela a Raúl.';draw()}
+catch(e){$('zst').textContent=e&&e.name==='AbortError'?'Cancelado: no se ha guardado la copia.':'No se pudo: '+(e.message||e)}}
+async function sendLink(){const n=$('gn').value.trim(),b=$('gb').value,u=new URL(location.origin+location.pathname);if(n)u.searchParams.set('n',n);if(b!=='')u.searchParams.set('b',b);
+const link=u.toString(),txt='¿Me ayudas con fotos de referencia para mi juego PISSTIUM? Ábrelo en Safari: ';$('gurl').textContent=link;
+try{if(navigator.share){await navigator.share({title:'PISSTIUM',text:txt,url:link});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+link);$('gst').textContent='✓ Copiado.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
+const TXT1='Soy mayor de edad y acepto que las fotos y vídeos que haga aquí se usen como referencia para dibujar el juego PISSTIUM. Puedo retirar este permiso pidiéndoselo a Raúl.';
+const TXT2='Si sale otra persona, es mayor de edad y me ha dado permiso. No fotografío a desconocidos ni a menores.';
+$('t1').textContent=TXT1;$('t2').textContent=TXT2;
+$('who').oninput=gate;$('ok18').onchange=gate;$('okth').onchange=gate;
+$('go').onclick=()=>{who=$('who').value.trim().slice(0,30);localStorage.pssName=who;localStorage.pfConsent=JSON.stringify({nombre:who,fecha:new Date().toISOString()});$('start').hidden=true;$('rc').hidden=false;draw()};
+$('cam').onclick=()=>{const it=cur(),f=$('fcam');f.accept=it.kind==='video'?'video/*':'image/*';f.value='';f.click()};$('gal').onclick=()=>{const f=$('fgal');f.value='';f.click()};
+$('fcam').onchange=e=>{if(e.target.files.length)addFiles([...e.target.files])};$('fgal').onchange=e=>{if(e.target.files.length)addFiles([...e.target.files])};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('onlypri').onchange=draw;$('zip').onclick=exportZip;$('gsend').onclick=sendLink;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-d],[data-j]');if(!b)return;
+if(b.dataset.j){idx=ITEMS.findIndex(i=>i.id===b.dataset.j);draw();scrollTo({top:0,behavior:'smooth'})}
+else if(b.dataset.d){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='🗑'},3000);return}await delT(b.dataset.d);if(urls.has(b.dataset.d)){URL.revokeObjectURL(urls.get(b.dataset.d));urls.delete(b.dataset.d)}TK=TK.filter(t=>t.id!==b.dataset.d);draw()}});
+$('zb').innerHTML='<option value="all">Todo lo que no he mandado</option>'+(BLK===null?G.map(([g],i)=>'<option value="'+i+'">Solo «'+esc(g)+'»</option>').join(''):'<option value="'+BLK+'">Todo mi bloque</option>');
+$('gb').innerHTML='<option value="">Todos los bloques</option>'+G.map(([g],i)=>'<option value="'+i+'">'+esc(g)+'</option>').join('');
+const qn=(QS.get('n')||'').trim().slice(0,30);$('who').value=qn||who;if(qn)$('hi').textContent='¡Hola, '+qn+'! Necesito tus fotos';
+if(BLK!==null){$('gen').hidden=true;$('onlyprib').hidden=true;$('hi').textContent+=' · te toca «'+G[BLK][0]+'»'}
+if(!(qn&&qn!==localStorage.pssName)&&localStorage.pfConsent&&who){$('ok18').checked=true;$('okth').checked=true}gate();
+(async()=>{try{await idb();TK=await allT()}catch(e){$('nosup').hidden=false;$('nosupt').textContent='Este navegador no deja guardar en el móvil (¿modo privado?).';gate()}
+try{const r=await fetch('progreso.json',{cache:'no-store'});if(r.ok)GP=(await r.json()).items||{}}catch(_){}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});draw()})();
+window.PSSF={ITEMS,makeZip,crcBlob,get TK(){return TK}};
+</script></body></html>
