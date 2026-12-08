@@ -44,7 +44,7 @@ code{word-break:break-all;font-size:13px}
 <button class="btn wide" id="mic" style="margin-top:12px" disabled>Activar micrófono</button><div class="st" id="mst"></div></section>
 <section class="card" id="rc" hidden>
 <div class="blk" id="blk"></div><div class="nm" id="nm"></div><div class="tip" id="tp"></div>
-<div class="meter" aria-hidden="true"><i id="lv"></i><b id="lvmin"></b></div><div class="ml"><span>Volumen</span><span>pasa la raya amarilla</span></div>
+<div class="meter" aria-hidden="true"><i id="lv"></i><b id="lvmin"></b></div><div class="ml"><span>Volumen</span><span>que pase la raya amarilla</span></div>
 <button id="rec" aria-label="Grabar">GRABAR</button>
 <div class="cnt" id="cnt"></div><div class="st" id="rst" style="text-align:center"></div>
 <div class="takes" id="tk"></div>
@@ -82,7 +82,7 @@ const ITEMS=G.flatMap(([g,l],gi)=>l.map(([id,n,tip,want])=>({g,gi,id,n,tip,want}
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const QS=new URLSearchParams(location.search),BLK=QS.has('b')&&G[+QS.get('b')]?+QS.get('b'):null;
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'anonimo';
-const MIN_DB=-20; // pico mínimo aceptable
+const MIN_MARGIN=10,ABS_MIN=-50; // el sonido debe sobresalir 10 dB del ruido de fondo; pico mínimo absoluto -50 dB
 // ---------- IndexedDB ----------
 let DB;function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('pisstium-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes',{keyPath:'id'});r.onsuccess=()=>ok(DB=r.result);r.onerror=()=>ko(r.error)})}
 function tx(mode,f){return new Promise((ok,ko)=>{const t=DB.transaction('takes',mode),s=t.objectStore('takes');const r=f(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
@@ -109,23 +109,27 @@ function gate(){$('mic').disabled=!($('who').value.trim()&&$('ok18').checked)||$
 // ---------- micro y medidor ----------
 function pickMime(){if(!window.MediaRecorder)return null;for(const m of['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return ''}
 const dB=v=>v>0?20*Math.log10(v):-120,pct=d=>Math.max(0,Math.min(100,(d+60)/60*100));
-function meter(){if(!an)return;an.getFloatTimeDomainData(buf);let pk=0;for(const v of buf)pk=Math.max(pk,Math.abs(v));if(mr&&mr.state==='recording')peak=Math.max(peak,pk);$('lv').style.width=pct(dB(pk))+'%';$('lv').style.background=dB(pk)>=MIN_DB?'var(--ok)':'#c9bfa6';requestAnimationFrame(meter)}
+let IDLE=[],RECF=[];const pctl=(a,q)=>{if(!a.length)return -120;const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]};
+function floorDb(){return Math.min(pctl(IDLE,.1),RECF.length?pctl(RECF,.1):0)}
+function meter(){if(!an)return;an.getFloatTimeDomainData(buf);let pk=0,q=0;for(const v of buf){pk=Math.max(pk,Math.abs(v));q+=v*v}const rd=dB(Math.sqrt(q/buf.length));
+if(mr&&mr.state==='recording'){peak=Math.max(peak,pk);RECF.push(rd)}else{IDLE.push(rd);if(IDLE.length>150)IDLE.shift()}
+const fl=floorDb(),ok=dB(pk)>=fl+MIN_MARGIN+6&&dB(pk)>=ABS_MIN;$('lv').style.width=pct(dB(pk))+'%';$('lv').style.background=ok?'var(--ok)':'#c9bfa6';$('lvmin').style.left=pct(Math.max(ABS_MIN,fl+MIN_MARGIN+6))+'%';requestAnimationFrame(meter)}
 async function initMic(){who=$('who').value.trim().slice(0,30);localStorage.pssName=who;localStorage.pssConsent=JSON.stringify({nombre:who,fecha:new Date().toISOString()});
 $('mst').textContent='Pidiendo permiso…';try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
 mime=pickMime();if(mime===null)throw new Error('Este navegador no puede grabar audio (falta MediaRecorder).');
 try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();await actx.resume();an=actx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);actx.createMediaStreamSource(stream).connect(an);requestAnimationFrame(meter)}catch(_){an=null}
 $('start').hidden=true;$('rc').hidden=false;draw()}
 catch(e){$('mst').textContent=e&&e.name==='NotAllowedError'?'Has denegado el micrófono. En Ajustes › Safari › Micrófono, ponlo en «Preguntar» y recarga.':'No se pudo abrir el micrófono: '+(e.message||e.name)}}
-function startRec(){chunks=[];peak=0;mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=saveRec;mr.start(250);t0=performance.now();
+function startRec(){chunks=[];peak=0;RECF=[];mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=saveRec;mr.start(250);t0=performance.now();
 $('rec').classList.add('on');$('rec').textContent='PARAR';$('rec').setAttribute('aria-label','Parar');$('rst').classList.remove('bad');for(const b of['prev','next'])$(b).disabled=true;
 timer=setInterval(()=>{const s=(performance.now()-t0)/1000;$('rst').textContent='Grabando… '+s.toFixed(0)+' s';if(s>=90)stopRec()},250)}
 function stopRec(){if(mr&&mr.state!=='inactive')mr.stop();clearInterval(timer)}
 async function saveRec(){const dur=(performance.now()-t0)/1000,it=cur(),type=(mr.mimeType||mime||'audio/mp4').split(';')[0],blob=new Blob(chunks,{type});
 $('rec').classList.remove('on');$('rec').textContent='GRABAR';$('rec').setAttribute('aria-label','Grabar');for(const b of['prev','next'])$(b).disabled=false;
 if(dur<.3||!blob.size){$('rst').textContent='Demasiado corta, no se ha guardado.';return}
-const pd=an?dB(peak):null,flojo=pd!==null&&pd<MIN_DB;
-const x={id:it.id+'-'+Date.now(),item:it.id,at:Date.now(),type,dur,blob,who,peakDb:pd,flojo};try{await putT(x);TK.push(x)}catch(e){$('rst').textContent='⚠ NO se ha guardado: '+(e&&e.message||e);return}
-if(flojo){$('rst').textContent='⚠ Demasiado flojo. Acércate más o hazlo más fuerte, y repite.';$('rst').classList.add('bad');draw();return}
+const pd=an?dB(peak):null,mg=an?pctl(RECF,.95)-floorDb():null,flojo=pd!==null&&(pd<ABS_MIN||(it.id!=='murmullo'&&mg<MIN_MARGIN&&pd<-20));
+const x={id:it.id+'-'+Date.now(),item:it.id,at:Date.now(),type,dur,blob,who,peakDb:pd,marginDb:mg,flojo};try{await putT(x);TK.push(x)}catch(e){$('rst').textContent='⚠ NO se ha guardado: '+(e&&e.message||e);return}
+if(flojo){$('rst').textContent='⚠ Casi no se oye por encima del ruido de fondo. Acércate o hazlo más fuerte y repite (la toma se guarda igual).';$('rst').classList.add('bad');draw();return}
 $('rst').textContent='✓ Guardada ('+dur.toFixed(1)+' s)';
 if($('auto').checked&&good(it.id).length>=it.want){$('rec').disabled=true;setTimeout(()=>{$('rec').disabled=false;if(!nextIncomplete())$('rst').textContent='¡Lista completa! Manda la copia a Raúl.';draw()},900)}draw()}
 // ---------- reproducir ----------
@@ -141,9 +145,9 @@ let cl=0;for(const x of cd)cl+=x.byteLength;const e=new DataView(new ArrayBuffer
 return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
 const ext=t=>/mp4|m4a|aac/.test(t)?'m4a':/webm/.test(t)?'webm':/ogg/.test(t)?'ogg':/wav/.test(t)?'wav':'bin';
 async function exportZip(){if(!TK.length){$('zst').textContent='Aún no hay tomas.';return}$('zst').textContent='Preparando…';
-const files=[],rows=['archivo,sonido,bloque,persona,toma,segundos,pico_db,flojo,fecha'];
+const files=[],rows=['archivo,sonido,bloque,persona,toma,segundos,pico_db,margen_db,flojo,fecha'];
 for(const it of ITEMS){byItem(it.id).forEach((k,i)=>{k=Object.assign({},k,{who:k.who||who});const n=String(it.gi+1).padStart(2,'0')+'-'+it.id+'-'+slug(k.who)+'-toma'+(i+1)+(k.flojo?'-FLOJO':'')+'.'+ext(k.type);files.push({name:n,data:k.blob});
-rows.push([n,it.id,'"'+it.g+'"','"'+String(k.who||'').replace(/"/g,'')+'"',i+1,k.dur.toFixed(2),k.peakDb==null?'':k.peakDb.toFixed(1),k.flojo?'si':'no',new Date(k.at).toISOString()].join(','))})}
+rows.push([n,it.id,'"'+it.g+'"','"'+String(k.who||'').replace(/"/g,'')+'"',i+1,k.dur.toFixed(2),k.peakDb==null?'':k.peakDb.toFixed(1),k.marginDb==null?'':k.marginDb.toFixed(1),k.flojo?'si':'no',new Date(k.at).toISOString()].join(','))})}
 const cs=JSON.parse(localStorage.pssConsent||'{}');
 files.unshift({name:'consentimiento.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha de aceptación: '+(cs.fecha||'')+'\nTexto aceptado: Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSBOY. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.\n')});
 files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
@@ -163,7 +167,7 @@ if(b.dataset.p)play(b.dataset.p);else if(b.dataset.j){if(mr&&mr.state==='recordi
 else if(b.dataset.d){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Borrar?';setTimeout(()=>{b.classList.remove('sure');b.textContent='🗑'},3000);return}await delT(b.dataset.d);TK=TK.filter(t=>t.id!==b.dataset.d);draw()}});
 window.addEventListener('beforeunload',e=>{if(mr&&mr.state==='recording'){e.preventDefault();e.returnValue=''}});
 // ---------- arranque ----------
-$('lvmin').style.left=pct(MIN_DB)+'%';$('gb').innerHTML='<option value="">Todos los bloques</option>'+G.map(([g],i)=>'<option value="'+i+'">'+esc(g)+'</option>').join('');
+$('gb').innerHTML='<option value="">Todos los bloques</option>'+G.map(([g],i)=>'<option value="'+i+'">'+esc(g)+'</option>').join('');
 const qn=(QS.get('n')||'').trim().slice(0,30);$('who').value=qn||who;if(qn)$('hi').textContent='¡Hola, '+qn+'! Necesito tus ruidos';
 if(BLK!==null){$('gen').hidden=true;$('onlyprib').hidden=true;$('hi').textContent+=' · te toca «'+G[BLK][0]+'»'}
 if(qn&&qn!==localStorage.pssName)$('ok18').checked=false;else if(localStorage.pssConsent&&who)$('ok18').checked=true;gate();
