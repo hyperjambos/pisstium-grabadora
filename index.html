@@ -37,7 +37,7 @@ code{word-break:break-all;font-size:13px}
 <section class="card warn" id="nosup" hidden><h2>Aquí no se puede grabar</h2><p id="nosupt"></p></section>
 <section class="card" id="start">
 <h2 id="hi">¡Hola! Necesito tus ruidos</h2>
-<p class="tip">PISSBOY es un juego cutre y gamberro que pasa en un bar: meas, eructas, escupes y molestas a la gente. Todos los sonidos son caseros. Te sale un sonido cada vez, con una pista de cómo hacerlo. <b>Cuanto más asqueroso, mejor.</b></p>
+<p class="tip">PISSBOY es un juego cutre y gamberro que pasa en un bar: meas, eructas, escupes y molestas a la gente. Todos los sonidos son caseros. Te sale un sonido cada vez, con una pista de cómo hacerlo. Con <b>una toma buena</b> de cada uno basta. <b>Cuanto más asqueroso, mejor.</b></p>
 <ol class="tip"><li>Sitio sin eco, móvil a un palmo.</li><li>Botón rojo para grabar, otra vez para parar. Pasa solo al siguiente.</li><li>Al acabar, <b>Guardar copia</b> y se la mandas a Raúl por WhatsApp (como documento) o AirDrop.</li></ol>
 <label for="who" class="tip">Tu nombre (va en los archivos):</label><input type="text" id="who" maxlength="30" autocomplete="given-name">
 <label class="chk"><input type="checkbox" id="ok18"><span>Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSBOY. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.</span></label>
@@ -76,6 +76,7 @@ const G=[
 ['Los clientes',[['queja-eh','«¡Eh!» / «¡Oye!»','Cambia de voz: viejo, borracho, señora.',3],['queja-meado','«¡Tío, que me has meado!»','Indignación total.',3],['queja-asco','«¡Qué asco!»','Con arcada si puedes.',3],['queja-camarero','«¡Camarero! ¡Échale!»','Mirando a la barra.',2],['queja-que-haces','«¿Pero qué haces?»','Incrédulo.',2],['grunido','Gruñido sin palabras','«Mmmhhh», «¡Bah!», resoplido.',3],['risa-borracho','Risa de borracho','Floja, ridícula.',2]]],
 ['Tú (el jugador)',[['risa-malvada','Risita malvada','«Jejeje».',3],['silbido','Silbar disimulando','Mirando a otro lado.',2]]],
 ['El bar',[['murmullo','Murmullo de gente','30–60 s en un bar de verdad. Sin música sonando (tiene derechos) y sin que se entiendan conversaciones.',2],['vasos-chocar','Vasos chocando','Dos vasos, un «chin».',3],['salud','«¡Salud!»','Varias voces o la misma cambiada.',2],['camarero','«¿Qué te pongo?»','Voz de camarero cansado.',2]]]];
+G.forEach(([g,l])=>l.forEach(x=>{x[3]=1}));// 1 toma buena por sonido; las variantes las genera Claude
 const PRI=new Set(['pis-chorro','pis-alivio','salpicon-persona','eructo-corto','eructo-largo','escupir','ceniza','colilla','vaso-verter','vaso-golpe','bofetada','queja-eh','queja-meado','queja-asco']);
 
 const ITEMS=G.flatMap(([g,l],gi)=>l.map(([id,n,tip,want])=>({g,gi,id,n,tip,want})));
