@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fotos PSS">
 <link rel="apple-touch-icon" href="../icono.png"><link rel="icon" href="../icono.png">
-<title>PISSTIUM · Fotos de referencia</title>
+<title>PISSBOY · Fotos de referencia</title>
 <style>
 :root{--bg:#2a1a10;--card:#214a2e;--ink:#f4ecd8;--dim:#c9bfa6;--acc:#e8c14a;--red:#d8452e;--ok:#7fd07a}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -36,11 +36,11 @@ code{word-break:break-all;font-size:13px}
 .guide{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:15px;margin:8px 0}.guide b{color:var(--acc)}
 .kind{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:1px 6px;background:#ffffff22;margin-left:6px}
 input[type=file]{display:none}</style></head><body><main>
-<h1>PISSTIUM · Fotos de referencia</h1>
+<h1>PISSBOY · Fotos de referencia</h1>
 <section class="card warn" id="nosup" hidden><h2>Aquí no se puede</h2><p id="nosupt"></p></section>
 <section class="card" id="start">
 <h2 id="hi">¡Hola! Necesito tus fotos</h2>
-<p class="tip">PISSTIUM es un juego cutre y gamberro que pasa en un bar. Todo se dibuja a mano, a lo Paint. Estas fotos y vídeos <b>solo sirven de modelo para dibujar</b>: no saldrán tal cual en el juego.</p>
+<p class="tip">PISSBOY es un juego cutre y gamberro que pasa en un bar. Todo se dibuja a mano, a lo Paint. Estas fotos y vídeos <b>solo sirven de modelo para dibujar</b>: no saldrán tal cual en el juego.</p>
 <ol class="tip"><li>Te sale un elemento cada vez, con su encuadre, pose y ángulo.</li><li>Haz la foto o el vídeo, o elígelo de tu galería. Pasa solo al siguiente.</li><li>Vídeos <b>cortos (2–3 s)</b>: pesan mucho.</li><li>Al acabar, <b>Guardar copia</b> y se la mandas a Raúl por WhatsApp (como documento) o AirDrop.</li></ol>
 <label for="who" class="tip">Tu nombre (va en los archivos):</label><input type="text" id="who" maxlength="30" autocomplete="given-name">
 <label class="chk"><input type="checkbox" id="ok18"><span id="t1"></span></label>
@@ -191,14 +191,14 @@ const cs=JSON.parse(localStorage.pfConsent||'{}');
 files.unshift({name:'permiso-imagen.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha: '+(cs.fecha||'')+'\nAceptado: '+TXT1+'\nAceptado: '+TXT2+'\n')});
 files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
 const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
-try{const zip=await makeZip(files),fname='PISSTIUM-fotos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
+try{const zip=await makeZip(files),fname='PISSBOY-fotos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}else{const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 if(sel==='all'){lastZip=Date.now();localStorage.pfZip=lastZip}$('zst').textContent='✓ Copia «'+fname+'» ('+MB(zip.size)+', '+(files.length-2)+' archivos). Mándasela a Raúl.';draw()}
 catch(e){$('zst').textContent=e&&e.name==='AbortError'?'Cancelado: no se ha guardado la copia.':'No se pudo: '+(e.message||e)}}
 async function sendLink(){const n=$('gn').value.trim(),b=$('gb').value,u=new URL(location.origin+location.pathname);if(n)u.searchParams.set('n',n);if(b!=='')u.searchParams.set('b',b);
-const link=u.toString(),txt='¿Me ayudas con fotos de referencia para mi juego PISSTIUM? Ábrelo en Safari: ';$('gurl').textContent=link;
-try{if(navigator.share){await navigator.share({title:'PISSTIUM',text:txt,url:link});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+link);$('gst').textContent='✓ Copiado.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
-const TXT1='Soy mayor de edad y acepto que las fotos y vídeos que haga aquí se usen como referencia para dibujar el juego PISSTIUM. Puedo retirar este permiso pidiéndoselo a Raúl.';
+const link=u.toString(),txt='¿Me ayudas con fotos de referencia para mi juego PISSBOY? Ábrelo en Safari: ';$('gurl').textContent=link;
+try{if(navigator.share){await navigator.share({title:'PISSBOY',text:txt,url:link});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+link);$('gst').textContent='✓ Copiado.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
+const TXT1='Soy mayor de edad y acepto que las fotos y vídeos que haga aquí se usen como referencia para dibujar el juego PISSBOY. Puedo retirar este permiso pidiéndoselo a Raúl.';
 const TXT2='Si sale otra persona, es mayor de edad y me ha dado permiso. No fotografío a desconocidos ni a menores.';
 $('t1').textContent=TXT1;$('t2').textContent=TXT2;
 $('who').oninput=gate;$('ok18').onchange=gate;$('okth').onchange=gate;

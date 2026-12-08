@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grabadora">
 <link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
-<title>PISSTIUM · Grabadora</title>
+<title>PISSBOY · Grabadora</title>
 <style>
 :root{--bg:#2a1a10;--card:#214a2e;--ink:#f4ecd8;--dim:#c9bfa6;--acc:#e8c14a;--red:#d8452e;--ok:#7fd07a}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -33,14 +33,14 @@ input[type=text],select{font:inherit;width:100%;padding:10px;border-radius:10px;
 details{margin:0 0 12px}summary{cursor:pointer;font-weight:700;padding:6px 0}
 code{word-break:break-all;font-size:13px}
 </style></head><body><main>
-<h1>PISSTIUM · Grabadora</h1>
+<h1>PISSBOY · Grabadora</h1>
 <section class="card warn" id="nosup" hidden><h2>Aquí no se puede grabar</h2><p id="nosupt"></p></section>
 <section class="card" id="start">
 <h2 id="hi">¡Hola! Necesito tus ruidos</h2>
-<p class="tip">PISSTIUM es un juego cutre y gamberro que pasa en un bar: meas, eructas, escupes y molestas a la gente. Todos los sonidos son caseros. Te sale un sonido cada vez, con una pista de cómo hacerlo. <b>Cuanto más asqueroso, mejor.</b></p>
+<p class="tip">PISSBOY es un juego cutre y gamberro que pasa en un bar: meas, eructas, escupes y molestas a la gente. Todos los sonidos son caseros. Te sale un sonido cada vez, con una pista de cómo hacerlo. <b>Cuanto más asqueroso, mejor.</b></p>
 <ol class="tip"><li>Sitio sin eco, móvil a un palmo.</li><li>Botón rojo para grabar, otra vez para parar. Pasa solo al siguiente.</li><li>Al acabar, <b>Guardar copia</b> y se la mandas a Raúl por WhatsApp (como documento) o AirDrop.</li></ol>
 <label for="who" class="tip">Tu nombre (va en los archivos):</label><input type="text" id="who" maxlength="30" autocomplete="given-name">
-<label class="chk"><input type="checkbox" id="ok18"><span>Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSTIUM. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.</span></label>
+<label class="chk"><input type="checkbox" id="ok18"><span>Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSBOY. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.</span></label>
 <button class="btn wide" id="mic" style="margin-top:12px" disabled>Activar micrófono</button><div class="st" id="mst"></div></section>
 <section class="card" id="rc" hidden>
 <div class="blk" id="blk"></div><div class="nm" id="nm"></div><div class="tip" id="tp"></div>
@@ -145,17 +145,17 @@ const files=[],rows=['archivo,sonido,bloque,persona,toma,segundos,pico_db,flojo,
 for(const it of ITEMS){byItem(it.id).forEach((k,i)=>{k=Object.assign({},k,{who:k.who||who});const n=String(it.gi+1).padStart(2,'0')+'-'+it.id+'-'+slug(k.who)+'-toma'+(i+1)+(k.flojo?'-FLOJO':'')+'.'+ext(k.type);files.push({name:n,data:k.blob});
 rows.push([n,it.id,'"'+it.g+'"','"'+String(k.who||'').replace(/"/g,'')+'"',i+1,k.dur.toFixed(2),k.peakDb==null?'':k.peakDb.toFixed(1),k.flojo?'si':'no',new Date(k.at).toISOString()].join(','))})}
 const cs=JSON.parse(localStorage.pssConsent||'{}');
-files.unshift({name:'consentimiento.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha de aceptación: '+(cs.fecha||'')+'\nTexto aceptado: Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSTIUM. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.\n')});
+files.unshift({name:'consentimiento.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha de aceptación: '+(cs.fecha||'')+'\nTexto aceptado: Soy mayor de edad y acepto que los sonidos y la voz que grabe aquí se usen en el juego PISSBOY. Puedo retirar este permiso cuando quiera pidiéndoselo a Raúl.\n')});
 files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
 const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
-const zip=await makeZip(files),fname='PISSTIUM-sonidos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
+const zip=await makeZip(files),fname='PISSBOY-sonidos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
 try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}else{const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 lastZip=Date.now();localStorage.pssZip=lastZip;$('zst').textContent='✓ Copia «'+fname+'» ('+(zip.size/1048576).toFixed(1)+' MB, '+(files.length-2)+' tomas). Mándasela a Raúl.';draw()}
 catch(e){$('zst').textContent=e&&e.name==='AbortError'?'Cancelado: no se ha guardado la copia.':'No se pudo guardar la copia: '+(e.message||e)}}
 // ---------- enlace para amigos ----------
 async function sendLink(){const n=$('gn').value.trim(),b=$('gb').value,u=new URL(location.origin+location.pathname);if(n)u.searchParams.set('n',n);if(b!=='')u.searchParams.set('b',b);
-const url=u.toString(),txt='¿Me ayudas con los sonidos de mi juego PISSTIUM? Son 10 minutos y es una guarrada. Ábrelo en Safari: ';$('gurl').textContent=url;
-try{if(navigator.share){await navigator.share({title:'PISSTIUM',text:txt,url});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+url);$('gst').textContent='✓ Copiado. Pégalo en WhatsApp.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
+const url=u.toString(),txt='¿Me ayudas con los sonidos de mi juego PISSBOY? Son 10 minutos y es una guarrada. Ábrelo en Safari: ';$('gurl').textContent=url;
+try{if(navigator.share){await navigator.share({title:'PISSBOY',text:txt,url});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+url);$('gst').textContent='✓ Copiado. Pégalo en WhatsApp.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
 // ---------- eventos ----------
 $('who').oninput=gate;$('ok18').onchange=gate;$('mic').onclick=initMic;$('rec').onclick=()=>{if(mr&&mr.state==='recording')stopRec();else startRec()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('onlypri').onchange=draw;$('zip').onclick=exportZip;$('gsend').onclick=sendLink;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-p],[data-d],[data-j]');if(!b)return;
