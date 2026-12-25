@@ -47,7 +47,7 @@ input[type=file]{display:none}.tiles{display:grid;grid-template-columns:1fr 1fr;
 <section class="card" id="start">
 <h2 id="hi">¡Hola! Necesito tus fotos</h2>
 <p class="tip">PISSBOY es un juego cutre y gamberro: un bar, una rave y un botellón. <b>Tus fotos salen dentro del juego</b>, recortadas y retocadas.</p>
-<ol class="tip"><li>Eliges un bloque: lo que más te apetezca.</li><li>Cada foto tiene su dibujo de ejemplo. <b>Toca el dibujo</b> y haz la foto o elígela de tu móvil.</li><li>Puedes subir varias de cada una, elegir la mejor, cambiarlas o borrarlas.</li><li>Al acabar, <b>Guardar copia</b> y se la mandas a Raúl.</li></ol>
+<ol class="tip"><li>Eliges un bloque: lo que más te apetezca.</li><li>Cada foto tiene su dibujo de ejemplo. <b>Toca el dibujo</b> y haz la foto o elígela de tu móvil.</li><li>Puedes subir varias de cada una, elegir la mejor, cambiarlas o borrarlas.</li><li>Al acabar, <b>Enviar fotos</b> y se las mandas a Raúl.</li></ol>
 <label for="who" class="tip">Tu nombre (va en los archivos):</label><input type="text" id="who" maxlength="30" autocomplete="given-name">
 <label class="chk"><input type="checkbox" id="ok18"><span id="t1"></span></label>
 <label class="chk"><input type="checkbox" id="okth"><span id="t2"></span></label>
@@ -67,14 +67,11 @@ input[type=file]{display:none}.tiles{display:grid;grid-template-columns:1fr 1fr;
 <input type="file" id="fpick" accept="image/*" multiple>
 <section class="card" id="ex"><h2>Mandar a Raúl</h2>
 <div class="prog"><i id="pg"></i></div><div class="st" id="tot"></div>
-<label for="zb" class="tip">Qué mandar</label><select id="zb"></select>
-<button class="btn wide" id="zip" style="margin-top:10px">Guardar copia (ZIP)</button><div class="st" id="zst"></div>
-<p class="tip">Las fotos se guardan sin filtro y sin ubicación (lado mayor hasta 4096 px). Mándale el ZIP a Raúl por su buzón de Dropbox (no hace falta cuenta), por WhatsApp <b>como documento</b> o por AirDrop. Si quieres que se borre una foto ya enviada, pídeselo.</p>
-<a class="btn wide" id="buz" hidden target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subir al buzón de Raúl</a></section>
+<button class="btn wide" id="zip" style="margin-top:10px;background:var(--red);font-size:20px">Enviar fotos</button><div class="st" id="zst" role="status"></div>
+<p class="tip">Se abre el menú de compartir. <b>Raúl:</b> «Guardar en Archivos» y adjúntalo en el chat de Claude con «+». <b>Amigos:</b> mandádselo a Raúl por WhatsApp (como documento) o AirDrop. No hace falta acabar el bloque. Si quieres que se borre una foto ya enviada, pídeselo.</p></section>
 <details class="card" id="gen"><summary>Para Raúl: enlace para un amigo</summary>
 <label for="gn" class="tip">Nombre del amigo</label><input type="text" id="gn" maxlength="30">
 <label for="gb" class="tip">Bloque que le toca</label><select id="gb"></select>
-<label for="gd2" class="tip">Enlace del buzón de Dropbox (opcional)</label><input type="text" id="gd2" inputmode="url" autocomplete="off">
 <button class="btn wide" id="gsend" style="margin-top:10px">Enviar enlace</button><div class="st" id="gst"></div><code id="gurl"></code></details>
 <p class="tip" style="text-align:center"><a href="../" style="color:var(--acc)">Ir a la grabadora de sonidos</a></p>
 </main>
@@ -96,7 +93,6 @@ const ITEMS=G.flatMap(([g,l],gi)=>l.map(([id,n,prio,how,shots,fig])=>({g,gi,id,n
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const QS=new URLSearchParams(location.search),FIX=QS.has('b')&&G[+QS.get('b')]?+QS.get('b'):null;
 let BLK=FIX;
-const BUZ=/^https:\/\/(www\.)?dropbox\.com\/request\/[\w-]+$/.test(QS.get('d')||'')?QS.get('d'):'';
 const slug=(s,n=24)=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,n)||'anonimo';
 const MB=b=>(b/1048576).toFixed(b<10485760?1:0)+' MB';
 let DB;function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('pisstium-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('refs',{keyPath:'id'});r.onsuccess=()=>ok(DB=r.result);r.onerror=()=>ko(r.error)})}
@@ -182,13 +178,13 @@ return '<div class="tile'+(k||got?' done':'')+'"><button class="pic" data-s="'+k
 function panel(i){if(!open||open.split(':')[0]!==i.id)return'';const n=+open.split(':')[1],l=shots(i.id,n);if(!l.length)return'';const b=l.find(k=>k.id===sel)||best(l);sel=b.id;
 return '<div class="panel" id="panel"><b>'+esc(i.want>1?i.shots[n]:i.n)+'</b><div class="tip">'+(l.length>1?'Toca la que quieras ver. La marcada con ★ es la que Raúl usará primero.':'Puedes añadir más y elegir la mejor.')+'</div><div class="strip"><button class="big" data-close="1" aria-label="Cerrar"><img alt="" src="'+url(b)+'"></button>'+(l.length>1?l.map((k,x)=>'<button data-v="'+k.id+'" aria-pressed="'+(k.id===b.id)+'" aria-label="Foto '+(x+1)+'"><img alt="" src="'+url(k)+'"></button>').join(''):'')+'</div>'
 +'<div class="row">'+(l.length>1?'<button class="btn" data-fav="'+b.id+'">'+(best(l)===b?'★ Preferida':'☆ Preferir esta')+'</button>':'')+'<button class="btn" data-add="'+open+'">＋ Añadir otra</button></div><div class="row"><button class="btn" data-rep="'+open+'">⟳ Cambiar esta</button><button class="btn" data-d="'+b.id+'">🗑 Borrar</button></div><div class="row"><button class="btn" data-close="1">Cerrar</button></div></div>'}
-function draw(){drawPick();
+function draw(){drawPick();sendLabel();
 if(BLK!==null){const l=scope().filter(i=>!$('onlypri').checked||i.prio===1);$('blk').textContent=G[BLK][0];
 $('shots').innerHTML=l.map(i=>'<div class="item"><h2>'+esc(i.n)+' '+(i.prio===1?'<span class="pri">imprescindible</span>':'<span class="pri" style="background:#c9bfa6">opcional</span>')+'</h2><div class="tip">'+esc(i.how)+'</div><div class="tiles">'+i.shots.map((_,n)=>tile(i,n)).join('')+'</div>'+panel(i)+'</div>').join('')}
 let done=0,need=0,bytes=0;for(const i of scope().filter(i=>i.prio===1)){done+=have(i);need+=i.want}for(const k of TK)bytes+=k.size;
 $('pg').style.width=(need?done/need*100:100).toFixed(1)+'%';const nz=TK.filter(k=>k.at>lastZip).length;
 $('tot').textContent=(BLK===null?'Imprescindibles':'Tu bloque')+': '+done+' de '+need+' · en este móvil '+TK.length+' fotos, '+MB(bytes)+' · '+(nz?nz+' sin mandar':'nada pendiente')}
-function show(){const s=BLK===null;$('pick').hidden=!s;for(const e of['rc','tips'])$(e).hidden=s;$('zb').value='all';$('back').hidden=FIX!==null}
+function show(){const s=BLK===null;$('pick').hidden=!s;for(const e of['rc','tips'])$(e).hidden=s;$('back').hidden=FIX!==null}
 function choose(gi){BLK=gi;open=null;$('rst').textContent='';$('onlypri').checked=false;show();draw();scrollTo(0,0)}
 function gate(){$('go').disabled=!($('who').value.trim()&&$('ok18').checked&&$('okth').checked)||!$('nosup').hidden}
 // foto a tamaño completo (tope 4096 px: límite de lienzo del iPhone), JPEG 95, sin datos de ubicación
@@ -205,25 +201,34 @@ let c=0,bad=0;for(const f of list){st.textContent='Guardando…';
 const blob=(f.type.startsWith('image/')||/\.(heic|heif|jpe?g|png)$/i.test(f.name))?await shrink(f):null;if(!blob){bad++;continue}
 const old=replace?TK.find(k=>k.id===replace):null;
 const x={id:it.id+'-'+Date.now()+'-'+c,item:it.id,at:Date.now(),type:'image/jpeg',size:blob.size,blob,crc:await crcBlob(blob),who,shot:n,pref:!!(old&&old.pref)};
-try{await putT(x);if(old)await delT(old.id)}catch(e){return fail('NO se ha guardado: '+(e&&e.name==='QuotaExceededError'?'el móvil no tiene más sitio para esta web.':(e.message||e)))}
+ready=null;try{await putT(x);if(old)await delT(old.id)}catch(e){return fail('NO se ha guardado: '+(e&&e.name==='QuotaExceededError'?'el móvil no tiene más sitio para esta web.':(e.message||e)))}
 if(old)TK=TK.filter(k=>k!==old);TK.push(x);sel=x.id;c++;if(replace)break}
 if(bad)return fail(bad+' no se ha'+(bad>1?'n':'')+' podido leer (¿no es una foto?).');st.textContent='';draw()}
-async function prefer(id){const k=TK.find(k=>k.id===id);for(const o of shots(k.item,k.shot)){const v=o===k;if(!!o.pref!==v){o.pref=v;await putT(o)}}draw()}
+async function prefer(id){ready=null;const k=TK.find(k=>k.id===id);for(const o of shots(k.item,k.shot)){const v=o===k;if(!!o.pref!==v){o.pref=v;await putT(o)}}draw()}
 const ext=t=>/jpeg/.test(t)?'jpg':/png/.test(t)?'png':/quicktime/.test(t)?'mov':/mp4/.test(t)?'mp4':/webm/.test(t)?'webm':'bin';
-async function exportZip(){const sel=$('zb').value,pick=TK.filter(k=>sel==='all'?k.at>lastZip:(ITEMS.find(i=>i.id===k.item)||{}).gi===+sel);
-if(!pick.length){$('zst').textContent=sel==='all'?'No hay nada nuevo que mandar.':'No hay nada en ese bloque.';return}
-const tot=pick.reduce((a,k)=>a+k.size,0);if(tot>700*1048576){$('zst').textContent='⚠ Son '+MB(tot)+': demasiado para un ZIP en el móvil. Elige un solo bloque.';return}
-$('zst').textContent='Preparando '+MB(tot)+'…';const files=[],rows=['archivo,elemento,toma,bloque,persona,mb,fecha,preferida'],seen={},q=s=>'"'+String(s).replace(/"/g,'')+'"';
-for(const k of [...pick].sort((a,b)=>a.at-b.at)){const it=ITEMS.find(i=>i.id===k.item),toma=it&&k.shot!=null?shotName(it,k.shot):'antigua';let n=(it?String(it.gi+1).padStart(2,'0')+'-'+it.id:'00-antigua-'+slug(k.item))+'-'+slug(toma,40)+'-'+slug(k.who||who);seen[n]=(seen[n]||0)+1;n+='-'+seen[n]+'.'+ext(k.type);files.push({name:n,data:k.blob,crc:k.crc});rows.push([n,k.item,q(toma),q(it?it.g:'lista antigua'),q(k.who||who),(k.size/1048576).toFixed(2),new Date(k.at).toISOString(),k.pref?'sí':''].join(','))}
+// un solo botón: manda lo nuevo (o todo otra vez si no hay nada nuevo), en tandas de 400 MB como mucho
+const MAXZIP=400*1048576;let ready=null,busy=false;
+const pend=()=>TK.filter(k=>k.at>lastZip);
+function batch(){const l=[...(pend().length?pend():TK)].sort((a,b)=>a.at-b.at);let t=0;return l.filter((k,i)=>(t+=k.size)<=MAXZIP||i===0)}
+function sendLabel(){const n=pend().length;$('zip').textContent=ready?'Abrir el menú de compartir':n?'Enviar fotos ('+n+')':TK.length?'Volver a enviar ('+TK.length+')':'Enviar fotos';$('zip').disabled=busy||!TK.length}
+async function share(){const{file,last,n}=ready,st=$('zst');
+try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+ready=null;lastZip=Math.max(lastZip,last);localStorage.pfZip=lastZip;st.textContent='✓ '+n+' foto'+(n>1?'s':'')+' en «'+file.name+'» ('+MB(file.size)+').'+(pend().length?' Quedan más: pulsa otra vez.':'')}
+catch(e){if(e&&e.name==='NotAllowedError')st.textContent='Ya está preparado. Pulsa otra vez para compartir.';else{ready=null;st.textContent=e&&e.name==='AbortError'?'Cancelado. Las fotos siguen aquí.':'No se pudo: '+(e.message||e)}}
+draw()}
+async function exportZip(){if(busy)return;if(ready)return share();const pick=batch();if(!pick.length)return;
+busy=true;sendLabel();$('zst').textContent='Preparando…';
+try{const files=[],rows=['archivo,elemento,toma,bloque,persona,mb,fecha,preferida'],seen={},q=s=>'"'+String(s).replace(/"/g,'')+'"';
+for(const k of pick){const it=ITEMS.find(i=>i.id===k.item),toma=it&&k.shot!=null?shotName(it,k.shot):'antigua';let n=(it?String(it.gi+1).padStart(2,'0')+'-'+it.id:'00-antigua-'+slug(k.item))+'-'+slug(toma,40)+'-'+slug(k.who||who);seen[n]=(seen[n]||0)+1;n+='-'+seen[n]+'.'+ext(k.type);files.push({name:n,data:k.blob,crc:k.crc});rows.push([n,k.item,q(toma),q(it?it.g:'lista antigua'),q(k.who||who),(k.size/1048576).toFixed(2),new Date(k.at).toISOString(),k.pref?'sí':''].join(','))}
 const cs=JSON.parse(localStorage.pfConsent2||'{}');
 files.unshift({name:'permiso-imagen.txt',data:new TextEncoder().encode('Nombre: '+(cs.nombre||who)+'\nFecha: '+(cs.fecha||'')+'\nAceptado: '+TXT1+'\nAceptado: '+TXT2+'\n')});
 files.unshift({name:'indice.csv',data:new TextEncoder().encode(rows.join('\n'))});
 const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
-try{const zip=await makeZip(files),fname='PISSBOY-fotos-'+slug(who)+'-'+stamp+'.zip',file=new File([zip],fname,{type:'application/zip'});
-if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname})}else{const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-if(sel==='all'){lastZip=Date.now();localStorage.pfZip=lastZip}$('zst').textContent='✓ Copia «'+fname+'» ('+MB(zip.size)+', '+(files.length-2)+' archivos). Ahora mándasela a Raúl.';draw()}
-catch(e){$('zst').textContent=e&&e.name==='AbortError'?'Cancelado: no se ha guardado la copia.':'No se pudo: '+(e.message||e)}}
-async function sendLink(){const n=$('gn').value.trim(),b=$('gb').value,u=new URL(location.origin+location.pathname);if(n)u.searchParams.set('n',n);if(b!=='')u.searchParams.set('b',b);const d=$('gd2').value.trim();if(d){if(!/^https:\/\/(www\.)?dropbox\.com\/request\/[\w-]+$/.test(d)){$('gst').textContent='Ese no parece un enlace de buzón de Dropbox.';return}u.searchParams.set('d',d)}
+const zip=await makeZip(files),fname='PISSBOY-fotos-'+slug(who)+'-'+stamp+'.zip';
+ready={file:new File([zip],fname,{type:'application/zip'}),last:pick[pick.length-1].at,n:pick.length};busy=false;await share()}
+catch(e){busy=false;$('zst').textContent='No se pudo: '+(e.message||e);sendLabel()}}
+async function sendLink(){const n=$('gn').value.trim(),b=$('gb').value,u=new URL(location.origin+location.pathname);if(n)u.searchParams.set('n',n);if(b!=='')u.searchParams.set('b',b);
 const link=u.toString(),txt='¿Me ayudas con fotos para mi juego PISSBOY? Ábrelo en Safari: ';$('gurl').textContent=link;
 try{if(navigator.share){await navigator.share({title:'PISSBOY',text:txt,url:link});$('gst').textContent='✓ Enviado.'}else{await navigator.clipboard.writeText(txt+link);$('gst').textContent='✓ Copiado.'}}catch(e){$('gst').textContent=e&&e.name==='AbortError'?'Cancelado.':'Copia el enlace de abajo a mano.'}}
 const TXT1='Soy mayor de 18 años. Acepto que mis fotos, con mi cara y mi cuerpo, salgan recortadas y retocadas dentro del juego PISSBOY, que puede compartirse con otras personas, y que mi personaje reciba golpes y salpicones de broma. Puedo pedir a Raúl que las quite.';
@@ -240,10 +245,8 @@ else if(d.fav)await prefer(d.fav);
 else if(d.add)pick(d.add);
 else if(d.rep)pick(d.rep,sel);
 else if(d.close){open=null;draw()}
-else if(d.d){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{b.classList.remove('sure');b.textContent='🗑 Borrar'},3000);return}await delT(d.d);if(urls.has(d.d)){URL.revokeObjectURL(urls.get(d.d));urls.delete(d.d)}TK=TK.filter(t=>t.id!==d.d);sel=null;draw()}});
-$('zb').innerHTML='<option value="all">Todo lo que no he mandado</option>'+G.map(([g],i)=>'<option value="'+i+'">Solo «'+esc(g)+'»</option>').join('');
+else if(d.d){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{b.classList.remove('sure');b.textContent='🗑 Borrar'},3000);return}ready=null;await delT(d.d);if(urls.has(d.d)){URL.revokeObjectURL(urls.get(d.d));urls.delete(d.d)}TK=TK.filter(t=>t.id!==d.d);sel=null;draw()}});
 $('gb').innerHTML='<option value="">Que elija</option>'+G.map(([g],i)=>'<option value="'+i+'">'+esc(g)+'</option>').join('');
-if(BUZ){$('buz').hidden=false;$('buz').href=BUZ}
 const qn=(QS.get('n')||'').trim().slice(0,30);$('who').value=qn||who;if(qn)$('hi').textContent='¡Hola, '+qn+'! Necesito tus fotos';
 if(FIX!==null){$('gen').hidden=true;$('hi').textContent+=' · te toca «'+G[BLK][0]+'»'}
 if(!(qn&&qn!==localStorage.pssName)&&localStorage.pfConsent2&&who){$('ok18').checked=true;$('okth').checked=true}gate();
